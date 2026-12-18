@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Choice Is Yours</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #030305;
+            color: #e0e0e0;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Фигура на фоне (Морфеус в плаще и очках) */
+        .morpheus-bg {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 92vh;
+            max-width: 95vw;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.72;
+            filter: drop-shadow(0 0 35px rgba(0, 0, 0, 0.95));
+            transition: opacity 0.6s ease, filter 0.6s ease;
+        }
+
+        .morpheus-bg svg {
+            height: 100%;
+            width: auto;
+            display: block;
+        }
+
+        /* Подсветка фигуры при наведении */
+        body.hover-blue .morpheus-bg {
+            opacity: 0.9;
+            filter: drop-shadow(-18px 0 30px rgba(0, 140, 255, 0.45));
+        }
+
+        body.hover-red .morpheus-bg {
+            opacity: 0.9;
+            filter: drop-shadow(18px 0 30px rgba(255, 30, 50, 0.45));
+        }
+
+        .glow-left {
+            position: fixed;
+            top: 50%;
+            left: -10%;
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, rgba(0, 140, 255, 0.18) 0%, rgba(0,0,0,0) 70%);
+            transform: translateY(-50%);
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .glow-right {
+            position: fixed;
+            top: 50%;
+            right: -10%;
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, rgba(255, 30, 50, 0.18) 0%, rgba(0,0,0,0) 70%);
+            transform: translateY(-50%);
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 900px;
+            width: 92%;
+            padding: 20px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #aaa;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px #000;
+            animation: fadeIn 2s ease;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 35px;
+            text-shadow: 0 0 25px rgba(0, 0, 0, 0.95), 0 0 15px rgba(255, 255, 255, 0.25);
+            animation: fadeInDown 1.5s ease;
+        }
+
+        .scene {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+
+        .pill-card {
+            position: relative;
+            width: 280px;
+            padding: 35px 25px;
+            border-radius: 20px;
+            background: rgba(12, 12, 18, 0.72);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pill {
+            width: 90px;
+            height: 36px;
+            border-radius: 50px;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: inset 0 -4px 10px rgba(0,0,0,0.6), inset 0 4px 10px rgba(255,255,255,0.4);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .pill::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 15px;
+            width: 60px;
+            height: 8px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.7), rgba(255,255,255,0.1));
+        }
+
+        .pill-blue .pill {
+            background: linear-gradient(135deg, #00c6ff, #0044ff);
+            box-shadow: 0 0 25px rgba(0, 140, 255, 0.6), inset 0 -4px 10px rgba(0,0,0,0.5);
+        }
+
+        .pill-blue:hover {
+            transform: translateY(-10px) scale(1.03);
+            border-color: rgba(0, 162, 255, 0.65);
+            box-shadow: 0 15px 40px rgba(0, 110, 255, 0.35);
+        }
+
+        .pill-blue:hover .pill {
+            transform: rotate(-15deg) scale(1.1);
+            box-shadow: 0 0 40px rgba(0, 180, 255, 0.9);
+        }
+
+        .pill-blue .place-name {
+            color: #4db8ff;
+            text-shadow: 0 0 15px rgba(0, 140, 255, 0.5);
+        }
+
+        .pill-red .pill {
+            background: linear-gradient(135deg, #ff416c, #c0001a);
+            box-shadow: 0 0 25px rgba(255, 30, 50, 0.6), inset 0 -4px 10px rgba(0,0,0,0.5);
+        }
+
+        .pill-red:hover {
+            transform: translateY(-10px) scale(1.03);
+            border-color: rgba(255, 50, 70, 0.65);
+            box-shadow: 0 15px 40px rgba(255, 30, 50, 0.35);
+        }
+
+        .pill-red:hover .pill {
+            transform: rotate(15deg) scale(1.1);
+            box-shadow: 0 0 40px rgba(255, 50, 70, 0.9);
+        }
+
+        .pill-red .place-name {
+            color: #ff5c72;
+            text-shadow: 0 0 15px rgba(255, 30, 50, 0.5);
+        }
+
+        .place-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .place-desc {
+            font-size: 0.85rem;
+            color: #b5b5b5;
+            line-height: 1.5;
+        }
+
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        #overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #overlay-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            letter-spacing: 3px;
+            text-align: center;
+            padding: 0 20px;
+            white-space: pre-line;
+        }
+
+        .footer-note {
+            margin-top: 45px;
+            font-size: 0.8rem;
+            color: #777;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 8px #000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 650px) {
+            .morpheus-bg {
+                height: 82vh;
+                opacity: 0.55;
+            }
+            .scene {
+                gap: 20px;
+            }
+            .pill-card {
+                width: 100%;
+                max-width: 320px;
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="glow-left" id="glowLeft"></div>
+    <div class="glow-right" id="glowRight"></div>
+
+    <!-- Силуэт в плаще и темных очках на фоне -->
+    <div class="morpheus-bg">
+        <svg viewBox="0 0 500 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Тон кожи -->
+                <linearGradient id="skin" x1="250" y1="80" x2="250" y2="300" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#3c261c"/>
+                    <stop offset="55%" stop-color="#281811"/>
+                    <stop offset="100%" stop-color="#140b07"/>
+                </linearGradient>
+                <!-- Кожаный плащ -->
+                <linearGradient id="coat" x1="250" y1="260" x2="250" y2="720" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1c1d22"/>
+                    <stop offset="40%" stop-color="#0d0e12"/>
+                    <stop offset="100%" stop-color="#040406"/>
+                </linearGradient>
+                <!-- Левая подсветка (синяя) -->
+                <linearGradient id="rimBlue" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#00b4ff" stop-opacity="0.7"/>
+                    <stop offset="100%" stop-color="#00b4ff" stop-opacity="0"/>
+                </linearGradient>
+                <!-- Правая подсветка (красная) -->
+                <linearGradient id="rimRed" x1="1" y1="0" x2="0" y2="0">
+                    <stop offset="0%" stop-color="#ff2e4c" stop-opacity="0.7"/>
+                    <stop offset="100%" stop-color="#ff2e4c" stop-opacity="0"/>
+                </linearGradient>
+                <!-- Отражения в очках -->
+                <radialGradient id="glassBlue" cx="0.35" cy="0.55" r="0.6">
+                    <stop offset="0%" stop-color="#00d2ff" stop-opacity="0.85"/>
+                    <stop offset="45%" stop-color="#0044aa" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#020305" stop-opacity="1"/>
+                </radialGradient>
+                <radialGradient id="glassRed" cx="0.65" cy="0.55" r="0.6">
+                    <stop offset="0%" stop-color="#ff416c" stop-opacity="0.85"/>
+                    <stop offset="45%" stop-color="#9e0019" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#020305" stop-opacity="1"/>
+                </radialGradient>
+            </defs>
+
+            <!-- Плащ (основа) -->
+            <path d="M55 720 L75 430 C82 355 125 305 188 282 L212 272 L288 272 L312 282 C375 305 418 355 425 430 L445 720 Z" fill="url(#coat)"/>
+            <!-- Контурный свет по краям плаща -->
+            <path d="M55 720 L75 430 C82 355 125 305 188 282" stroke="url(#rimBlue)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M445 720 L425 430 C418 355 375 305 312 282" stroke="url(#rimRed)" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Высокий воротник плаща -->
+            <path d="M180 285 L165 225 L205 245 L218 330 Z" fill="#14151a" stroke="#2c2e38" stroke-width="1.5"/>
+            <path d="M320 285 L335 225 L295 245 L282 330 Z" fill="#14151a" stroke="#2c2e38" stroke-width="1.5"/>
+            <path d="M165 225 L180 285" stroke="#00aaff" stroke-width="2" stroke-opacity="0.55"/>
+            <path d="M335 225 L320 285" stroke="#ff2e4c" stroke-width="2" stroke-opacity="0.55"/>
+
+            <!-- Лацканы и складки плаща -->
+            <path d="M188 282 L145 410 L210 530 L215 720" stroke="#24262e" stroke-width="2.5" opacity="0.6"/>
+            <path d="M312 282 L355 410 L290 530 L285 720" stroke="#24262e" stroke-width="2.5" opacity="0.6"/>
+            <!-- Галстук / жилетка -->
+            <path d="M215 305 L250 420 L285 305 L270 720 L230 720 Z" fill="#09090c"/>
+            <path d="M242 325 L258 325 L264 560 L250 585 L236 560 Z" fill="#17181f"/>
+
+            <!-- Шея -->
+            <path d="M212 248 L212 308 L250 330 L288 308 L288 248 Z" fill="url(#skin)"/>
+
+            <!-- Голова -->
+            <path d="M250 88 C202 88 184 126 184 168 C184 214 198 258 228 274 C238 279 262 279 272 274 C302 258 316 214 316 168 C316 126 298 88 250 88 Z" fill="url(#skin)"/>
+            <!-- Контурный свет на голове -->
+            <path d="M206 112 C188 134 184 165 186 196" stroke="#00b4ff" stroke-width="2.2" stroke-opacity="0.5" stroke-linecap="round"/>
+            <path d="M294 112 C312 134 316 165 314 196" stroke="#ff2e4c" stroke-width="2.2" stroke-opacity="0.5" stroke-linecap="round"/>
+
+            <!-- Уши -->
+            <ellipse cx="182" cy="184" rx="7" ry="18" fill="#21130d"/>
+            <ellipse cx="318" cy="184" rx="7" ry="18" fill="#21130d"/>
+
+            <!-- Блик на лбу -->
+            <ellipse cx="250" cy="122" rx="34" ry="14" fill="#5e3c2c" opacity="0.22"/>
+
+            <!-- Нос и губы -->
+            <path d="M244 192 L240 218 Q250 225 260 218 L256 192" fill="#180e0a" opacity="0.55"/>
+            <path d="M230 242 Q250 237 270 242 Q250 248 230 242 Z" fill="#120906"/>
+
+            <!-- Темные круглые очки (пенсне) -->
+            <!-- Перемычка -->
+            <path d="M238 178 Q250 172 262 178" stroke="#1f2026" stroke-width="4" stroke-linecap="round"/>
+            <!-- Левая линза (с синим отражением) -->
+            <ellipse cx="218" cy="180" rx="22" ry="16" fill="url(#glassBlue)" stroke="#181920" stroke-width="3.5"/>
+            <!-- Правая линза (с красным отражением) -->
+            <ellipse cx="282" cy="180" rx="22" ry="16" fill="url(#glassRed)" stroke="#181920" stroke-width="3.5"/>
+            <!-- Блики на стеклах -->
+            <path d="M204 173 Q212 167 222 170" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.45" stroke-linecap="round"/>
+            <path d="M268 173 Q276 167 286 170" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.45" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        <div class="subtitle">У тебя есть только одна попытка</div>
+        <h1>THE CHOICE IS YOURS</h1>
+
+        <div class="scene">
+            <div class="pill-card pill-blue" onclick="makeChoice('blue')" onmouseenter="hoverSide('left')" onmouseleave="resetGlow()">
+                <div class="pill"></div>
+                <div class="place-name">Б А О</div>
+                <p class="place-desc">Холодный воздух, бирюзовая гладь и тишина заоблачных гор. Путь к спокойствию.</p>
+            </div>
+
+            <div class="pill-card pill-red" onclick="makeChoice('red')" onmouseenter="hoverSide('right')" onmouseleave="resetGlow()">
+                <div class="pill"></div>
+                <div class="place-name">ОЙ-КАРАГАЙ</div>
+                <p class="place-desc">Лесная сказка, адреналин, уютные домики и драйв. Путь к приключениям.</p>
+            </div>
+        </div>
+
+        <div class="footer-note">Выбор необратим • Он сразу отправится мне</div>
+    </div>
+
+    <div id="overlay">
+        <div id="overlay-text"></div>
+    </div>
+
+    <script>
+        const TELEGRAM_USERNAME = "Aaaaaaaaaaaaaaaaaaaaaaaaaa111";
+
+        function makeChoice(choice) {
+            const overlay = document.getElementById('overlay');
+            const overlayText = document.getElementById('overlay-text');
+            let message = "";
+
+            if (choice === 'blue') {
+                overlayText.style.color = "#4db8ff";
+                overlayText.innerText = "СИНЯЯ ТАБЛЕТКА ПРИНЯТА...\nМАРШРУТ: БАО";
+                message = "Я выбрала синюю таблетку 💙 Поехали на БАО!";
+            } else {
+                overlayText.style.color = "#ff5c72";
+                overlayText.innerText = "КРАСНАЯ ТАБЛЕТКА ПРИНЯТА...\nМАРШРУТ: ОЙ-КАРАГАЙ";
+                message = "Я выбрала красную таблетку ❤️ Поехали в Ой-Карагай!";
+            }
+
+            overlay.classList.add('active');
+
+            const tgAppLink = `tg://resolve?domain=${TELEGRAM_USERNAME}&text=${encodeURIComponent(message)}`;
+            const tgWebLink = `https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(message)}`;
+
+            let fallbackTimer;
+
+            const cancelFallback = () => {
+                if (document.hidden) {
+                    clearTimeout(fallbackTimer);
+                }
+            };
+
+            document.addEventListener('visibilitychange', cancelFallback, { once: true });
+
+            setTimeout(() => {
+                window.location.href = tgAppLink;
+
+                fallbackTimer = setTimeout(() => {
+                    if (!document.hidden) {
+                        window.location.href = tgWebLink;
+                    }
+                }, 1500);
+            }, 1300);
+        }
+
+        function hoverSide(side) {
+            if (side === 'left') {
+                document.getElementById('glowLeft').style.opacity = '1';
+                document.getElementById('glowRight').style.opacity = '0.2';
+                document.body.classList.add('hover-blue');
+                document.body.classList.remove('hover-red');
+            } else {
+                document.getElementById('glowRight').style.opacity = '1';
+                document.getElementById('glowLeft').style.opacity = '0.2';
+                document.body.classList.add('hover-red');
+                document.body.classList.remove('hover-blue');
+            }
+        }
+
+        function resetGlow() {
+            document.getElementById('glowLeft').style.opacity = '0.7';
+            document.getElementById('glowRight').style.opacity = '0.7';
+            document.body.classList.remove('hover-blue', 'hover-red');
+        }
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 65; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.8 + 0.4,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                alpha: Math.random() * 0.6 + 0.2
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
